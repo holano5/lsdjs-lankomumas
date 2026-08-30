@@ -24,6 +24,14 @@ const SELECTED_STYLES: Record<AttendanceStatus, string> = {
   unexcused: "border-red-600 bg-red-50 text-red-800",
 };
 
+// Rodoma pasirinktam mygtukui, kol laukiama atsakymo į "ar įskaičiuoti" klausimą -
+// punktyrinis rėmelis aiškiai parodo, kad žymėjimas dar nepatvirtintas.
+const PENDING_STYLES: Record<AttendanceStatus, string> = {
+  present: "border-green-500 border-dashed bg-white text-green-700 ring-2 ring-green-200",
+  excused: "border-yellow-500 border-dashed bg-white text-yellow-700 ring-2 ring-yellow-200",
+  unexcused: "border-red-500 border-dashed bg-white text-red-700 ring-2 ring-red-200",
+};
+
 export default function MemberAttendanceRow({
   eventId,
   member,
@@ -81,22 +89,26 @@ export default function MemberAttendanceRow({
         <span className="font-medium text-neutral-900">{member.name}</span>
 
         <div className="flex flex-wrap items-center gap-2">
-          {STATUSES.map((status) => (
-            <button
-              key={status}
-              type="button"
-              disabled={isPending}
-              onClick={() => handleColorClick(status)}
-              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition disabled:opacity-50 ${
-                record?.status === status
+          {STATUSES.map((status) => {
+            const style =
+              asking === status
+                ? PENDING_STYLES[status]
+                : asking === null && record?.status === status
                   ? SELECTED_STYLES[status]
-                  : "border-neutral-300 bg-white text-neutral-600 hover:bg-neutral-50"
-              }`}
-            >
-              <span className={`h-2.5 w-2.5 rounded-full ${DOT_STYLES[status]}`} />
-              {LABELS[status]}
-            </button>
-          ))}
+                  : "border-neutral-300 bg-white text-neutral-600 hover:bg-neutral-50";
+            return (
+              <button
+                key={status}
+                type="button"
+                disabled={isPending}
+                onClick={() => handleColorClick(status)}
+                className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition disabled:opacity-50 ${style}`}
+              >
+                <span className={`h-2.5 w-2.5 rounded-full ${DOT_STYLES[status]}`} />
+                {LABELS[status]}
+              </button>
+            );
+          })}
 
           {record ? (
             <button
@@ -118,7 +130,7 @@ export default function MemberAttendanceRow({
       {asking ? (
         <div className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-neutral-50 px-3 py-2 text-sm">
           <span className="text-neutral-700">
-            Ar ši nebuvimo priežastis bus įskaičiuota į lankomumo statistiką?
+            <strong>{LABELS[asking]}.</strong> Ar ši nebuvimo priežastis bus įskaičiuota į lankomumo statistiką?
           </span>
           <button
             type="button"
